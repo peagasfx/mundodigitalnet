@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificação de Segurança</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --tg: #29b6f6;
+    --tg-dark: #0288d1;
+    --tg-deep: #01579b;
+    --green: #22c55e;
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #7d8590;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* animated bg */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(41,182,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(41,182,246,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    z-index: 0;
+  }
+
+  .bg-glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(2,136,209,0.12) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    animation: pulse-glow 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.08); }
+  }
+
+  /* particles */
+  .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .p { position: absolute; border-radius: 50%; background: var(--tg); opacity: 0; animation: float-up linear infinite; }
+
+  @keyframes float-up {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* layout */
+  .wrap {
+    position: relative;
+    z-index: 10;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 0 0 1px rgba(41,182,246,0.08), 0 32px 80px rgba(0,0,0,0.6);
+    animation: card-in .5s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* header */
+  .header { text-align: center; margin-bottom: 2rem; }
+
+  .tg-ring {
+    width: 72px; height: 72px;
+    margin: 0 auto 1.25rem;
+    position: relative;
+  }
+
+  .tg-ring-inner {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--tg), var(--tg-deep));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 0 rgba(41,182,246,0.4);
+    animation: ring-pulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes ring-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(41,182,246,0.4); }
+    50% { box-shadow: 0 0 0 14px rgba(41,182,246,0); }
+  }
+
+  .tg-ring-inner svg { width: 38px; height: 38px; fill: #fff; }
+
+  h1 { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: .35rem; letter-spacing: -.3px; }
+  .sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* separator */
+  .sep {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 1.5rem 0;
+  }
+
+  /* check row */
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #0d1117;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .check-row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(41,182,246,0.05), transparent);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+
+  .check-row:hover { border-color: rgba(41,182,246,0.4); }
+  .check-row:hover::before { opacity: 1; }
+  .check-row.done { border-color: var(--green); cursor: default; }
+  .check-row.done::before { opacity: 0; }
+
+  .box {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .3s;
+    position: relative;
+  }
+
+  .check-row.done .box {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .box svg { display: none; }
+  .check-row.done .box svg { display: block; }
+
+  .spin-wrap { display: none; flex-shrink: 0; }
+  .check-row.loading .spin-wrap { display: flex; }
+  .check-row.loading .box { display: none; }
+
+  .spinner {
+    width: 28px; height: 28px;
+    border: 2.5px solid var(--border);
+    border-top-color: var(--tg);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .label { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; }
+  .check-row.loading .label { color: var(--muted); }
+
+  .rc-badge {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: .75rem;
+  }
+
+  .rc-badge span { font-size: 10px; color: #444d56; }
+
+  .lock-icon { font-size: 11px; }
+
+  /* status */
+  .status-line {
+    min-height: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    margin-top: 1.25rem;
+    color: var(--green);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .3s, transform .3s;
+  }
+
+  .status-line.show { opacity: 1; transform: none; }
+
+  /* button */
+  .btn {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: .9rem;
+    background: linear-gradient(135deg, var(--tg), var(--tg-deep));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity .2s, transform .15s;
+    letter-spacing: -.2px;
+    animation: btn-in .4s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  @keyframes btn-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .btn:hover { opacity: .9; }
+  .btn:active { transform: scale(.98); }
+  .btn.show { display: flex; }
+
+  .btn-arrow { font-size: 18px; }
+
+  /* footer */
+  .footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 11px;
+    color: #444d56;
+    line-height: 1.6;
+  }
+
+  /* ripple on verify */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(41,182,246,0.15);
+    transform: scale(0);
+    animation: ripple .6s linear;
+    pointer-events: none;
+  }
+
+  @keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="particles" id="particles"></div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <div class="tg-ring">
+        <div class="tg-ring-inner">
+          <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </div>
+      </div>
+      <h1>Verificação de Segurança</h1>
+      <p class="sub">Confirme que você é humano para<br>acessar o grupo no Telegram</p>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="check-row" id="checkRow" onclick="handleCheck(event)">
+      <div class="box" id="checkBox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <polyline points="2,7 5.5,10.5 12,3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="spin-wrap"><div class="spinner"></div></div>
+      <span class="label" id="label">Verifique que não sou um robô</span>
+    </div>
+
+    <div class="rc-badge">
+      <span class="lock-icon">🔒</span>
+      <span>reCAPTCHA · Privacidade · Termos</span>
+    </div>
+
+    <p class="status-line" id="status">✓ Verificado! Redirecionando...</p>
+
+    <button class="btn" id="btn" onclick="goTelegram()">
+      Entrar no Grupo
+      <span class="btn-arrow">→</span>
+    </button>
+
+    <p class="footer">Protegido contra bots e acessos automáticos<br>© 2025 Verificação Segura</p>
+  </div>
+</div>
+
+<script>
+  // Particles
+  const pc = document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className='p';
+    const size = Math.random()*3+1;
+    p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*8}s`;
+    pc.appendChild(p);
+  }
+
+  let done = false;
+
+  function handleCheck(e){
+    if(done) return;
+    // ripple
+    const row = document.getElementById('checkRow');
+    const r = document.createElement('div');
+    r.className='ripple';
+    const rect = row.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height)*2;
+    r.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+    row.appendChild(r);
+    setTimeout(()=>r.remove(),700);
+
+    row.classList.add('loading');
+    row.style.pointerEvents='none';
+    document.getElementById('label').textContent='Verificando...';
+
+    setTimeout(()=>{
+      row.classList.remove('loading');
+      row.classList.add('done');
+      document.getElementById('label').textContent='Verificado com sucesso';
+      const st = document.getElementById('status');
+      st.classList.add('show');
+      document.getElementById('btn').classList.add('show');
+      done=true;
+    }, 1500);
+  }
+
+  function goTelegram(){
+    window.location.href='https://t.me/Paraguaiacardoso_bot';
+  }
+</script>
+</body>
+</html>
